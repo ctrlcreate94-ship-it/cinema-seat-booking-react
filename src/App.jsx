@@ -36,6 +36,7 @@ function Seat({ row, num, selected, onToggle }) {
 function CinemaScene({ selected, onToggle, viewAngle, seatPOV, povSeat }) {
   const mountRef = useRef(null);
   const sceneRef = useRef(null);
+  const hoveredRef = useRef(null);
   const toggleRef = useRef(onToggle);
   const selectedRef = useRef(selected);
   const angleRef = useRef(viewAngle);
@@ -51,11 +52,11 @@ function CinemaScene({ selected, onToggle, viewAngle, seatPOV, povSeat }) {
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#09090d');
     scene.fog = new THREE.Fog('#09090d', 27, 65);
-    const camera = new THREE.PerspectiveCamera(43, 1, .1, 110);
-    camera.position.set(0, 14, 34);
-    const currentLookAt = new THREE.Vector3(0, 3.1, -3.2);
+    const camera = new THREE.PerspectiveCamera(52, 1, .1, 110);
+    camera.position.set(0, 25, 17);
+    const currentLookAt = new THREE.Vector3(0, 8, -4);
     camera.lookAt(currentLookAt);
-    const cameraTarget = { position: new THREE.Vector3(0, 18, 27), lookAt: new THREE.Vector3(0, 3, -3.2), fov: 49 };
+    const cameraTarget = { position: new THREE.Vector3(0, 25, 17), lookAt: new THREE.Vector3(0, 8, -4), fov: 52 };
     let renderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false }); }
     catch { root.dataset.webgl = 'unsupported'; return undefined; }
@@ -106,7 +107,7 @@ function CinemaScene({ selected, onToggle, viewAngle, seatPOV, povSeat }) {
     const canvas = document.createElement('canvas'); canvas.width = 1024; canvas.height = 420;
     const ctx = canvas.getContext('2d');
     const gradient = ctx.createLinearGradient(0, 0, 1024, 420);
-    gradient.addColorStop(0, '#0b1128'); gradient.addColorStop(.5, '#202b51'); gradient.addColorStop(1, '#6d1837');
+    gradient.addColorStop(0, '#250608'); gradient.addColorStop(.5, '#791017'); gradient.addColorStop(1, '#b93021');
     ctx.fillStyle = gradient; ctx.fillRect(0, 0, 1024, 420);
     ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.beginPath(); ctx.arc(770, 170, 170, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#f0e8e4'; ctx.font = '500 30px Arial'; ctx.letterSpacing = '14px'; ctx.fillText('EXCLUSIVE IMAX PRESENTATION', 62, 118);
@@ -122,11 +123,12 @@ function CinemaScene({ selected, onToggle, viewAngle, seatPOV, povSeat }) {
     screenTrim.position.set(0, 2.25, -15.72); scene.add(screenTrim);
 
     const seatMaterials = {
-      standard: mat('#773b43', { roughness: .5 }),
-      love: mat('#984854', { roughness: .5 }),
-      accessible: mat('#996f52', { roughness: .55 }),
+      standard: mat('#403e44', { roughness: .5 }),
+      love: mat('#59404a', { roughness: .5 }),
+      accessible: mat('#776744', { roughness: .55 }),
       sold: mat('#38343a', { roughness: .65 }),
       selected: mat('#e3b454', { emissive: '#9a6416', emissiveIntensity: .65, roughness: .4 }),
+      hover: mat('#b98c3f', { emissive: '#80520e', emissiveIntensity: .42, roughness: .42 }),
     };
     const chairParts = [];
     const clickable = [];
@@ -168,17 +170,17 @@ function CinemaScene({ selected, onToggle, viewAngle, seatPOV, povSeat }) {
         if (num >= aisleSeats[1]) x += .6;
         group.position.set(x, rowElevation, z);
         group.userData = { seatId: id, type, sold };
-        const width = love ? 1 : .78;
-        addPart(group, id, normalMaterial, [width, .2, .86], [0, .64, 0], true);
-        addPart(group, id, normalMaterial, [width, .92, .18], [0, 1.1, .34], true);
-        addPart(group, id, normalMaterial, [.14, .28, .82], [-width * .57, .77, -.03], true);
-        addPart(group, id, normalMaterial, [.14, .28, .82], [width * .57, .77, -.03], true);
+        const width = love ? .96 : .84;
+        addPart(group, id, normalMaterial, [width, .2, .98], [0, .64, 0], true);
+        addPart(group, id, normalMaterial, [width, 1.2, .18], [0, 1.23, .34], true);
+        addPart(group, id, normalMaterial, [.16, .32, .82], [-width * .57, .77, -.03], true);
+        addPart(group, id, normalMaterial, [.16, .32, .82], [width * .57, .77, -.03], true);
         addPart(group, id, mat('#51434a', { metalness: .45, roughness: .38 }), [.09, .54, .1], [-.22, .3, .08]);
         addPart(group, id, mat('#51434a', { metalness: .45, roughness: .38 }), [.09, .54, .1], [.22, .3, .08]);
         const cup = new THREE.Mesh(new THREE.CylinderGeometry(.075, .07, .075, 12), mat('#19191d', { metalness: .45 }));
         cup.rotation.x = Math.PI / 2; cup.position.set(width * .57, .91, -.15); group.add(cup);
         const hitTarget = new THREE.Mesh(seatHitTargetGeometry, seatHitTargetMaterial);
-        hitTarget.scale.set(.98, 1.45, 1.3);
+        hitTarget.scale.set(.98, 1.65, 1.4);
         hitTarget.position.set(0, .82, .05);
         hitTarget.userData.seatId = id;
         hitTarget.userData.seatType = type;
@@ -187,14 +189,29 @@ function CinemaScene({ selected, onToggle, viewAngle, seatPOV, povSeat }) {
         scene.add(group);
       }
     });
-    sceneRef.current = { scene, camera, renderer, clickable, chairParts, screenTexture, mount: root, cameraTarget, currentLookAt, animatedLights, aisleStrips };
+    sceneRef.current = { scene, camera, renderer, clickable, chairParts, seatMaterials, screenTexture, mount: root, cameraTarget, currentLookAt, animatedLights, aisleStrips };
     const raycaster = new THREE.Raycaster(); const pointer = new THREE.Vector2();
+    const setHoveredSeat = id => {
+      const previous = hoveredRef.current;
+      if (previous === id) return;
+      for (const part of chairParts) {
+        if (part.id === previous) part.mesh.material = selectedRef.current[previous] ? seatMaterials.selected : part.material;
+        if (part.id === id) part.mesh.material = selectedRef.current[id] ? seatMaterials.selected : seatMaterials.hover;
+      }
+      hoveredRef.current = id;
+    };
     const onPointerMove = event => {
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
       raycaster.setFromCamera(pointer, camera);
       const hit = raycaster.intersectObjects(clickable, false)[0];
-      renderer.domElement.style.cursor = hit && !SOLD.has(hit.object.userData.seatId) ? 'pointer' : 'grab';
+      const id = hit && !SOLD.has(hit.object.userData.seatId) ? hit.object.userData.seatId : null;
+      renderer.domElement.style.cursor = id ? 'pointer' : 'grab';
+      setHoveredSeat(id);
+    };
+    const onPointerLeave = () => {
+      renderer.domElement.style.cursor = 'grab';
+      setHoveredSeat(null);
     };
     const onClick = event => {
       const rect = renderer.domElement.getBoundingClientRect();
@@ -205,6 +222,7 @@ function CinemaScene({ selected, onToggle, viewAngle, seatPOV, povSeat }) {
       if (id && !SOLD.has(id)) toggleRef.current(id, hit.object.userData.seatType);
     };
     renderer.domElement.addEventListener('pointermove', onPointerMove);
+    renderer.domElement.addEventListener('pointerleave', onPointerLeave);
     renderer.domElement.addEventListener('click', onClick);
     const resize = new ResizeObserver(() => {
       const { width, height } = root.getBoundingClientRect(); if (!width || !height) return;
@@ -229,28 +247,28 @@ function CinemaScene({ selected, onToggle, viewAngle, seatPOV, povSeat }) {
       screenLight.intensity = 88 + breathing * 5;
       animatedLights.forEach(({ light, base, phase }) => { light.intensity = base + (reduceMotion ? 0 : Math.sin(time * .0018 + phase) * 8); });
       aisleStrips.forEach((material, index) => { material.emissiveIntensity = .56 + (reduceMotion ? 0 : .2 * Math.sin(time * .0022 + index)); });
-      if (sceneRef.current?.selectedMaterial) sceneRef.current.selectedMaterial.emissiveIntensity = .5 + (reduceMotion ? 0 : .24 * (Math.sin(time * .004) * .5 + .5));
+      seatMaterials.selected.emissiveIntensity = .5 + (reduceMotion ? 0 : .24 * (Math.sin(time * .004) * .5 + .5));
       renderer.render(scene, camera); frame = requestAnimationFrame(animate);
     };
     frame = requestAnimationFrame(animate);
     return () => {
-      cancelAnimationFrame(frame); resize.disconnect(); renderer.domElement.removeEventListener('pointermove', onPointerMove); renderer.domElement.removeEventListener('click', onClick);
-      renderer.dispose(); screenTexture.dispose(); root.replaceChildren(); sceneRef.current = null;
+      cancelAnimationFrame(frame); resize.disconnect(); renderer.domElement.removeEventListener('pointermove', onPointerMove); renderer.domElement.removeEventListener('pointerleave', onPointerLeave); renderer.domElement.removeEventListener('click', onClick);
+      renderer.dispose(); screenTexture.dispose(); root.replaceChildren(); sceneRef.current = null; hoveredRef.current = null;
     };
   }, []);
 
   useEffect(() => {
     const data = sceneRef.current; if (!data) return;
-    for (const { mesh, id, material } of data.chairParts) mesh.material = selected[id] ? data.selectedMaterial || (data.selectedMaterial = new THREE.MeshStandardMaterial({ color: '#e3b454', emissive: '#9a6416', emissiveIntensity: .65, roughness: .42 })) : material;
+    for (const { mesh, id, material } of data.chairParts) mesh.material = selected[id] ? data.seatMaterials.selected : hoveredRef.current === id ? data.seatMaterials.hover : material;
   }, [selected]);
   useEffect(() => {
     const data = sceneRef.current;
     if (!data) return;
     const { camera, cameraTarget } = data;
     if (!seatPOV || !povSeat) {
-      cameraTarget.fov = 49;
-      cameraTarget.position.set(0, 18, 27);
-      cameraTarget.lookAt.set(0, 3, -3.2);
+      cameraTarget.fov = 52;
+      cameraTarget.position.set(0, 25, 17);
+      cameraTarget.lookAt.set(0, 8, -4);
     } else {
       const point = seatCoordinates(povSeat);
       const target = new THREE.Vector3(0, 7.5, -15.55);
@@ -268,7 +286,7 @@ function App() {
   const [selected, setSelected] = useState({});
   const [details, setDetails] = useState(false);
   const [notice, setNotice] = useState(false);
-  const [viewMode, setViewMode] = useState('3d');
+  const [viewMode, setViewMode] = useState(() => window.matchMedia('(max-width: 700px)').matches ? '2d' : '3d');
   const [viewAngle, setViewAngle] = useState(0);
   const [seatPOV, setSeatPOV] = useState(false);
   const selectedIds = Object.keys(selected);
@@ -301,7 +319,7 @@ function App() {
     <section className="booking-section">
       <div className="section-heading"><div><div className="eyebrow">THE PERFECT VIEW</div><h2>Choose your seats<span>.</span></h2></div><div className="step-indicator"><span className="step-active">01</span><i/>02 <small>SEATS</small></div></div>
       <div className={`theatre-wrap ${viewMode === '3d' ? 'is-3d' : 'is-2d'}`}>
-        <div className="view-controls"><span className="view-label"><Box size={14}/> SEATING VIEW</span><div className="view-actions"><button className={`view-toggle ${viewMode === '3d' ? 'active' : ''}`} onClick={() => { setViewMode('3d'); setSeatPOV(false); }} aria-pressed={viewMode === '3d'}>3D</button><button className={`view-toggle ${viewMode === '2d' ? 'active' : ''}`} onClick={() => { setViewMode('2d'); setSeatPOV(false); }} aria-pressed={viewMode === '2d'}>2D</button>{viewMode === '3d' && <><i className="view-divider"/><button className={`view-toggle pov-toggle ${seatPOV ? 'active' : ''}`} onClick={() => setSeatPOV(!seatPOV)} disabled={!seatPOV && !selectedIds.length} aria-pressed={seatPOV}>{seatPOV ? 'OVERVIEW' : 'SITTING POV'}</button><i className="view-divider"/><button className="orbit-button" onClick={() => setViewAngle(angle => Math.max(-24, angle - 8))} aria-label="Rotate seating view left" disabled={seatPOV || viewAngle <= -24}><RotateCcw size={14}/></button><button className="orbit-button" onClick={() => setViewAngle(angle => Math.min(24, angle + 8))} aria-label="Rotate seating view right" disabled={seatPOV || viewAngle >= 24}><RotateCw size={14}/></button></>}</div></div>
+        <div className="view-controls"><span className="view-label"><Box size={14}/><span>SEATING VIEW<small>{viewMode === '3d' ? 'Hover to preview · Click to select' : 'Tap seats · Swipe for more'}</small></span></span><div className="view-actions"><button className={`view-toggle ${viewMode === '3d' ? 'active' : ''}`} onClick={() => { setViewMode('3d'); setSeatPOV(false); }} aria-pressed={viewMode === '3d'}>3D</button><button className={`view-toggle ${viewMode === '2d' ? 'active' : ''}`} onClick={() => { setViewMode('2d'); setSeatPOV(false); }} aria-pressed={viewMode === '2d'}>2D</button>{viewMode === '3d' && <><i className="view-divider"/><button className={`view-toggle pov-toggle ${seatPOV ? 'active' : ''}`} onClick={() => setSeatPOV(!seatPOV)} disabled={!seatPOV && !selectedIds.length} aria-pressed={seatPOV}>{seatPOV ? 'OVERVIEW' : 'SITTING POV'}</button><i className="view-divider"/><button className="orbit-button" onClick={() => setViewAngle(angle => Math.max(-24, angle - 8))} aria-label="Rotate seating view left" disabled={seatPOV || viewAngle <= -24}><RotateCcw size={14}/></button><button className="orbit-button" onClick={() => setViewAngle(angle => Math.min(24, angle + 8))} aria-label="Rotate seating view right" disabled={seatPOV || viewAngle >= 24}><RotateCw size={14}/></button></>}</div></div>
         <div className="seat-stage">
         {viewMode === '3d' ? <CinemaScene selected={selected} onToggle={toggleSeat} viewAngle={viewAngle} seatPOV={seatPOV} povSeat={povSeat}/> : <>
         <div className="screen-area"><div className="screen-label">SCREEN</div><div className="screen"><span/></div><div className="screen-glow"/></div>
