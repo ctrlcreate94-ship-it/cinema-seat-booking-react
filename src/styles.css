@@ -10,3 +10,4 @@
 @media(prefers-reduced-motion:reduce){.seat-stage,.view-toggle,.orbit-button{transition:none}}
 .pov-toggle{min-width:88px;padding:0 10px;letter-spacing:.35px}.view-controls{flex-wrap:wrap;gap:8px}.view-actions{margin-left:auto}
 @media(max-width:700px){.view-label{font-size:6px;letter-spacing:.85px}.view-actions{gap:3px}.pov-toggle{min-width:78px;padding:0 6px;font-size:7px}}
+.seat.selected{background:#e3b454!important;color:#251a0b;box-shadow:0 0 0 2px #fff0c4,0 0 18px rgba(227,180,84,.58)}.seat.selected svg{color:#251a0b}.selected-legend{background:#e3b454;box-shadow:0 0 8px #e3b45466}

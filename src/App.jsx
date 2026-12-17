@@ -126,11 +126,18 @@ function CinemaScene({ selected, onToggle, viewAngle, seatPOV, povSeat }) {
       love: mat('#984854', { roughness: .5 }),
       accessible: mat('#996f52', { roughness: .55 }),
       sold: mat('#38343a', { roughness: .65 }),
-      selected: mat('#25a9e6', { emissive: '#075d9a', emissiveIntensity: .55, roughness: .4 }),
+      selected: mat('#e3b454', { emissive: '#9a6416', emissiveIntensity: .65, roughness: .4 }),
     };
     const chairParts = [];
     const clickable = [];
     const box = new THREE.BoxGeometry(1, 1, 1);
+    const seatHitTargetGeometry = new THREE.BoxGeometry(1, 1, 1);
+    const seatHitTargetMaterial = new THREE.MeshBasicMaterial({
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      colorWrite: false,
+    });
     const addPart = (group, id, material, size, pos, clickablePart = false) => {
       const mesh = new THREE.Mesh(box, material); mesh.scale.set(...size); mesh.position.set(...pos);
       mesh.castShadow = true; mesh.receiveShadow = true; mesh.userData.seatId = id; mesh.userData.seatType = group.userData.type;
@@ -170,6 +177,13 @@ function CinemaScene({ selected, onToggle, viewAngle, seatPOV, povSeat }) {
         addPart(group, id, mat('#51434a', { metalness: .45, roughness: .38 }), [.09, .54, .1], [.22, .3, .08]);
         const cup = new THREE.Mesh(new THREE.CylinderGeometry(.075, .07, .075, 12), mat('#19191d', { metalness: .45 }));
         cup.rotation.x = Math.PI / 2; cup.position.set(width * .57, .91, -.15); group.add(cup);
+        const hitTarget = new THREE.Mesh(seatHitTargetGeometry, seatHitTargetMaterial);
+        hitTarget.scale.set(.98, 1.45, 1.3);
+        hitTarget.position.set(0, .82, .05);
+        hitTarget.userData.seatId = id;
+        hitTarget.userData.seatType = type;
+        group.add(hitTarget);
+        clickable.push(hitTarget);
         scene.add(group);
       }
     });
@@ -227,7 +241,7 @@ function CinemaScene({ selected, onToggle, viewAngle, seatPOV, povSeat }) {
 
   useEffect(() => {
     const data = sceneRef.current; if (!data) return;
-    for (const { mesh, id, material } of data.chairParts) mesh.material = selected[id] ? data.selectedMaterial || (data.selectedMaterial = new THREE.MeshStandardMaterial({ color: '#2bb6f3', emissive: '#087bbd', emissiveIntensity: .48, roughness: .42 })) : material;
+    for (const { mesh, id, material } of data.chairParts) mesh.material = selected[id] ? data.selectedMaterial || (data.selectedMaterial = new THREE.MeshStandardMaterial({ color: '#e3b454', emissive: '#9a6416', emissiveIntensity: .65, roughness: .42 })) : material;
   }, [selected]);
   useEffect(() => {
     const data = sceneRef.current;
@@ -261,12 +275,7 @@ function App() {
   const povSeat = selectedIds[selectedIds.length - 1];
   const total = useMemo(() => Object.values(selected).reduce((sum, type) => sum + PRICE[type], 0), [selected]);
   const toggleSeat = (id, type) => {
-    if (selected[id]) {
-      if (selectedIds.length === 1) setSeatPOV(false);
-    } else if (selectedIds.length === 0) {
-      setSeatPOV(true);
-      if (viewMode === '2d') setViewMode('3d');
-    }
+    if (selected[id] && selectedIds.length === 1) setSeatPOV(false);
     setSelected(current => {
       const next = { ...current };
       if (next[id]) delete next[id]; else next[id] = type;
