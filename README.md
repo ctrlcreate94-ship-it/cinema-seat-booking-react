@@ -15,6 +15,12 @@ A responsive React cinema seat booking interface with a perspective theater layo
 
 4. Open the local URL printed by Vite.
 
+## Deploy to GitHub Pages
+
+In the repository settings, go to **Pages** and set the build and deployment
+source to **GitHub Actions**. The workflow deploys the Vite production build
+from `dist` whenever a commit is pushed to `main`.
+
 ## Features
 
 - Interactive, perspective cinema seat map
