@@ -53,10 +53,10 @@ function CinemaScene({ selected, onToggle, viewAngle, seatPOV, povSeat }) {
     scene.background = new THREE.Color('#09090d');
     scene.fog = new THREE.Fog('#09090d', 27, 65);
     const camera = new THREE.PerspectiveCamera(52, 1, .1, 110);
-    camera.position.set(0, 25, 17);
-    const currentLookAt = new THREE.Vector3(0, 8, -4);
+    camera.position.set(0, 27, 16);
+    const currentLookAt = new THREE.Vector3(0, 6, -4);
     camera.lookAt(currentLookAt);
-    const cameraTarget = { position: new THREE.Vector3(0, 25, 17), lookAt: new THREE.Vector3(0, 8, -4), fov: 52 };
+    const cameraTarget = { position: new THREE.Vector3(0, 27, 16), lookAt: new THREE.Vector3(0, 6, -4), fov: 52 };
     let renderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false }); }
     catch { root.dataset.webgl = 'unsupported'; return undefined; }
@@ -267,8 +267,8 @@ function CinemaScene({ selected, onToggle, viewAngle, seatPOV, povSeat }) {
     const { camera, cameraTarget } = data;
     if (!seatPOV || !povSeat) {
       cameraTarget.fov = 52;
-      cameraTarget.position.set(0, 25, 17);
-      cameraTarget.lookAt.set(0, 8, -4);
+      cameraTarget.position.set(0, 27, 16);
+      cameraTarget.lookAt.set(0, 6, -4);
     } else {
       const point = seatCoordinates(povSeat);
       const target = new THREE.Vector3(0, 7.5, -15.55);
